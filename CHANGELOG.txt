@@ -1,3 +1,8 @@
+Patch notes v1.03
+=================================
+- The mod is now open source under the MIT License. 
+The source code is available on GitHub: https://github.com/SloulDesTucs/CnC-Generals-CmdPause
+
 Patch notes v1.02
 ====================
 - Added a built-in companion mode that lets you use tactical pause alongside other mods.

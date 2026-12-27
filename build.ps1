@@ -35,7 +35,7 @@ try {
     }
 
     Copy-Item -LiteralPath $binary -Destination (Join-Path $dist 'C&C-Generals-CmdPause.exe') -Force
-    Copy-Item -LiteralPath $readme, "$root\LICENSE", "$root\Changelog.txt" -Destination $dist -Force
+    Copy-Item -LiteralPath $readme, "$root\LICENSE", "$root\CHANGELOG.txt" -Destination $dist -Force
 } finally {
     Remove-Item -LiteralPath $temp -Recurse -Force
 }
