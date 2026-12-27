@@ -1,0 +1,13 @@
+Patch notes v1.02
+====================
+- Added a built-in companion mode that lets you use tactical pause alongside other mods.
+
+
+Patch notes v1.01
+====================
+
+- Made the mod fully compatible with other languages than english.
+- Added a ''Save hotkeys'' button, in order to be able to save the hotkeys
+without having to launch the game.
+- When a key is already set to an action, user will be prompted to ''reassign'',
+or ''cancel'' current edit.

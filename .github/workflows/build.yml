@@ -1,0 +1,56 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: [release]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Compile the launcher
+        shell: powershell
+        run: .\build.ps1
+      - name: Package the launcher and write its checksum
+        shell: powershell
+        run: |
+          Compress-Archive -Path .\dist\* -DestinationPath .\CnC-Generals-CmdPause.zip
+          $hash = (Get-FileHash .\CnC-Generals-CmdPause.zip).Hash.ToLowerInvariant()
+          "$hash  CnC-Generals-CmdPause.zip" | Set-Content -Encoding ascii SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: CnC-Generals-CmdPause
+          path: |
+            CnC-Generals-CmdPause.zip
+            SHA256SUMS.txt
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: CnC-Generals-CmdPause
+      - name: Publish the verified build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create release CnC-Generals-CmdPause.zip SHA256SUMS.txt \
+            --verify-tag --draft --title 'CnC-Generals-CmdPause' \
+            --notes 'Portable x64 Windows launcher for tactical pause and hotkey editing in Command & Conquer Generals - Zero Hour. Extract the ZIP and open README.txt for installation, requirements, and controls. This release is unsigned. [Code signing policy](https://github.com/SloulDesTucs/CnC-Generals-CmdPause/blob/main/SIGNING.md).'
+          gh release edit release --draft=false --latest
+
